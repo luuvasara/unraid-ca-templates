@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>luuvasara</title>
+  <rect id="frame-body" x="8" y="8" width="240" height="240" rx="44" fill="#1f3b57"/>
+  <rect id="frame-ring" x="21" y="21" width="214" height="214" rx="32" fill="none" stroke="#e2601b" stroke-width="8"/>
+  <g id="glyph" transform="translate(78 78) rotate(45)">
+    <path fill="#ffffff" fill-rule="evenodd" d="M22 -6 H46 L56 -13 H181 L184 -10 V10 L181 13 H56 L46 6 H22 Z M73 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M99 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M125 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M151 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z"/>
+    <path fill="#ffffff" d="M-19 -22 H19 V-18 H22 V18 H19 V22 H-19 V18 H-22 V-18 H-19 Z"/>
+    <rect x="-24" y="-34" width="48" height="12" rx="2" fill="#e2601b"/>
+    <rect x="-24" y="22" width="48" height="12" rx="2" fill="#e2601b"/>
+  </g>
+</svg>
