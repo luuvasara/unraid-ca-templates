@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Applications: last catalog build</title>
+<meta name="description" content="When the Unraid Community Applications catalog was last built, in your own time zone.">
+<style>
+  :root {
+    color-scheme: light dark;
+    /* primitives */
+    --gray-50: #f6f7f9; --gray-200: #d9dde3; --gray-600: #4b5563; --gray-900: #111827;
+    --night-900: #0f1115; --night-800: #181b21; --night-600: #2a2f38; --night-300: #a9b1bd; --night-50: #e8ebef;
+    --orange-600: #c2410c; --orange-300: #fdba74; --red-700: #b91c1c; --red-300: #fca5a5;
+    /* semantic */
+    --surface: var(--gray-50); --surface-raised: #ffffff; --border: var(--gray-200);
+    --text: var(--gray-900); --text-muted: var(--gray-600); --accent: var(--orange-600); --danger: var(--red-700);
+    --space-1: 0.5rem; --space-2: 1rem; --space-3: 1.5rem; --space-4: 2.5rem;
+    --radius: 6px; --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: var(--night-900); --surface-raised: var(--night-800); --border: var(--night-600);
+      --text: var(--night-50); --text-muted: var(--night-300); --accent: var(--orange-300); --danger: var(--red-300);
+    }
+  }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 1rem/1.5 var(--font); }
+  main { max-width: 40rem; margin: 0 auto; padding: var(--space-4) var(--space-2); }
+  h1 { font-size: 1.25rem; margin: 0 0 var(--space-3); }
+  .card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3); }
+  .label { color: var(--text-muted); font-size: 0.875rem; margin: 0; }
+  .when { font-size: 2rem; font-weight: 600; margin: var(--space-1) 0; overflow-wrap: anywhere; }
+  .ago { color: var(--accent); font-weight: 600; margin: 0; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-2); margin: var(--space-3) 0 0; font-size: 0.875rem; }
+  dt { color: var(--text-muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  code { font-family: var(--mono); }
+  .error { color: var(--danger); }
+  .note { color: var(--text-muted); font-size: 0.875rem; margin-top: var(--space-3); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Community Applications: last catalog build</h1>
+  <div class="card" aria-live="polite">
+    <p class="label">Catalog last built (your time zone)</p>
+    <p class="when" id="when">Loading…</p>
+    <p class="ago" id="ago"></p>
+    <dl>
+      <dt>UTC</dt><dd id="utc">–</dd>
+      <dt>Your time zone</dt><dd id="tz">–</dd>
+      <dt>Raw value</dt><dd><code id="raw">–</code></dd>
+      <dt>Checked</dt><dd id="checked">–</dd>
+    </dl>
+  </div>
+  <p class="note">
+    An app approved after this time shows up in the Apps tab with the next build. The time comes from
+    <a href="https://ca.unraid.net/assets/feed/applicationFeed-lastUpdated.json">applicationFeed-lastUpdated.json</a>
+    (<code>last_updated_timestamp</code>, Unix seconds), the file the Apps tab checks by default. This page checks it again every 5 minutes
+    and says so when a new build appears while it is open.
+  </p>
+  <p class="note">Notes for developers: <a href="https://github.com/luuvasara/unraid-ca-templates/blob/main/DISCOVERY.md">DISCOVERY.md</a></p>
+</main>
+<script>
+  const URL_FEED = "https://ca.unraid.net/assets/feed/applicationFeed-lastUpdated.json";
+  const $ = (id) => document.getElementById(id);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const local = new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeStyle: "short" });
+  const utc = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });
+  const rel = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  let first = null, last = null, lastError = "";
+
+  function ago(seconds) {
+    const diff = seconds - Date.now() / 1000;
+    const abs = Math.abs(diff);
+    if (abs < 3600) return rel.format(Math.round(diff / 60), "minute");
+    if (abs < 172800) return rel.format(Math.round(diff / 3600), "hour");
+    return rel.format(Math.round(diff / 86400), "day");
+  }
+
+  function render() {
+    if (last === null) return;
+    const d = new Date(last * 1000);
+    $("when").textContent = local.format(d);
+    $("when").classList.remove("error");
+    const fresh = first !== null && last !== first ? " · new build since you opened this page" : "";
+    $("ago").textContent = ago(last) + fresh + (lastError ? " · last check failed: " + lastError : "");
+    $("utc").textContent = utc.format(d);
+    $("raw").textContent = String(last);
+  }
+
+  async function check() {
+    $("tz").textContent = tz;
+    try {
+      const r = await fetch(URL_FEED, { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      const t = Number(j.last_updated_timestamp);
+      if (!Number.isFinite(t) || t <= 0) throw new Error("no last_updated_timestamp in the reply");
+      if (first === null) first = t;
+      last = t;
+      lastError = "";
+      render();
+    } catch (e) {
+      lastError = e.message;
+      if (last === null) {
+        $("when").textContent = "Could not read the build time";
+        $("when").classList.add("error");
+        $("ago").textContent = "Check failed: " + lastError;
+      } else {
+        render();
+      }
+    }
+    $("checked").textContent = new Date().toLocaleTimeString();
+  }
+
+  check();
+  setInterval(check, 5 * 60 * 1000);
+  setInterval(render, 60 * 1000);
+</script>
+</body>
+</html>
