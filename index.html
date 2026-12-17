@@ -79,11 +79,20 @@
   const URL_FEED = "https://ca.unraid.net/assets/feed/applicationFeed-lastUpdated.json";
   const $ = (id) => document.getElementById(id);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const local = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short" });
-  const utc = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });
+  // ISO 8601 style everywhere (2026-12-17 10:10), the same in every browser language
+  function iso(d, timeZone, seconds) {
+    const o = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone };
+    if (seconds) o.second = "2-digit";
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", o).formatToParts(d).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}` + (seconds ? `:${p.second}` : "");
+  }
+  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
+  const local = { format: (d) => weekday.format(d) + " " + iso(d) };
+  const short = local;
+  const utc = { format: (d) => iso(d, "UTC", true) };
   const rel = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
   let first = null, last = null, lastError = "", lastCheck = null;
-  const hm = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const hm = { format: (d) => iso(d).slice(11) };
 
   function showChecked() {
     if (lastCheck === null) return;
@@ -138,7 +147,6 @@
   }
 
   const URL_COMMITS = "https://api.github.com/repos/Squidly271/AppFeed/commits?per_page=12";
-  const short = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const onPattern = (d) => d.getUTCHours() % 4 === 0 && d.getUTCMinutes() >= 10 && d.getUTCMinutes() <= 25;
 
   function showNext() {
