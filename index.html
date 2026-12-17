@@ -39,6 +39,10 @@
   .error { color: var(--danger); }
   .note { color: var(--text-muted); font-size: 0.875rem; margin-top: var(--space-3); }
   a { color: var(--accent); }
+  h2 { font-size: 1rem; margin: var(--space-4) 0 var(--space-1); }
+  .builds { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; }
+  .builds li { display: flex; justify-content: space-between; gap: var(--space-2); padding: 0.25rem 0; border-bottom: 1px solid var(--border); }
+  .builds .kind { color: var(--text-muted); }
 </style>
 </head>
 <body>
@@ -52,7 +56,7 @@
       <dt>UTC</dt><dd id="utc">–</dd>
       <dt>Your time zone</dt><dd id="tz">–</dd>
       <dt>Raw value</dt><dd><code id="raw">–</code></dd>
-      <dt>Checked</dt><dd id="checked">–</dd>
+      <dt>This page checked</dt><dd id="checked">–</dd>
     </dl>
   </div>
   <p class="note">
@@ -61,16 +65,32 @@
     (<code>last_updated_timestamp</code>, Unix seconds), the file the Apps tab checks by default. This page checks it again every 5 minutes
     and says so when a new build appears while it is open.
   </p>
+  <h2>Build cycle</h2>
+  <p id="next">Next build on the 4-hour pattern: –</p>
+  <p class="note">
+    Each build is a commit in <a href="https://github.com/Squidly271/AppFeed/commits/master">Squidly271/AppFeed</a>.
+    Since November most builds came 10 to 25 minutes after 00, 04, 08, 12, 16 and 20 UTC, but about one such time in three had no build.
+    New plugins usually went out with an extra build at another time, minutes after they first appeared in the catalog.
+  </p>
+  <ol class="builds" id="builds" aria-label="Recent builds"><li>Loading…</li></ol>
   <p class="note">Notes for developers: <a href="https://github.com/luuvasara/unraid-ca-templates/blob/main/DISCOVERY.md">DISCOVERY.md</a></p>
 </main>
 <script>
   const URL_FEED = "https://ca.unraid.net/assets/feed/applicationFeed-lastUpdated.json";
   const $ = (id) => document.getElementById(id);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const local = new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeStyle: "short" });
-  const utc = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });
-  const rel = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
-  let first = null, last = null, lastError = "";
+  const local = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short" });
+  const utc = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });
+  const rel = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  let first = null, last = null, lastError = "", lastCheck = null;
+  const hm = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+  function showChecked() {
+    if (lastCheck === null) return;
+    const mins = Math.round((Date.now() - lastCheck) / 60000);
+    $("checked").textContent = (mins < 1 ? "just now" : rel.format(-mins, "minute")) +
+      ", again at " + hm.format(new Date(lastCheck + 5 * 60 * 1000));
+  }
 
   function ago(seconds) {
     const diff = seconds - Date.now() / 1000;
@@ -113,12 +133,51 @@
         render();
       }
     }
-    $("checked").textContent = new Date().toLocaleTimeString();
+    lastCheck = Date.now();
+    showChecked();
+  }
+
+  const URL_COMMITS = "https://api.github.com/repos/Squidly271/AppFeed/commits?per_page=12";
+  const short = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const onPattern = (d) => d.getUTCHours() % 4 === 0 && d.getUTCMinutes() >= 10 && d.getUTCMinutes() <= 25;
+
+  function showNext() {
+    const n = new Date();
+    n.setUTCMinutes(15, 0, 0);
+    while (n.getUTCHours() % 4 !== 0 || n.getTime() <= Date.now()) n.setUTCHours(n.getUTCHours() + 1);
+    $("next").textContent = "Next build on the 4-hour pattern: about " + short.format(n) + " (" + ago(n.getTime() / 1000) + "), if that one is not skipped.";
+  }
+
+  async function builds() {
+    const list = $("builds");
+    try {
+      const r = await fetch(URL_COMMITS, { headers: { Accept: "application/vnd.github+json" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const commits = await r.json();
+      list.replaceChildren(...commits.map((c) => {
+        const d = new Date(c.commit.committer.date);
+        const li = document.createElement("li");
+        const when = document.createElement("span");
+        when.textContent = short.format(d);
+        const kind = document.createElement("span");
+        kind.className = "kind";
+        kind.textContent = onPattern(d) ? "4-hour pattern" : "other time";
+        li.append(when, kind);
+        return li;
+      }));
+    } catch (e) {
+      const li = document.createElement("li");
+      li.textContent = "Could not read the recent builds from GitHub: " + e.message;
+      list.replaceChildren(li);
+    }
   }
 
   check();
-  setInterval(check, 5 * 60 * 1000);
-  setInterval(render, 60 * 1000);
+  showNext();
+  builds();
+  setInterval(() => { check(); showNext(); }, 5 * 60 * 1000);
+  setInterval(builds, 30 * 60 * 1000);
+  setInterval(() => { render(); showChecked(); }, 60 * 1000);
 </script>
 </body>
 </html>
