@@ -1,0 +1,9 @@
+# Unraid templates by luuvasara
+
+Community Applications listings for these plugins. Each plugin lives in its own repository; support and questions go to that repository's issues.
+
+| Plugin | Repository |
+|---|---|
+| Bulkhead | https://github.com/luuvasara/unraid-bulkhead |
+| Lookout | https://github.com/luuvasara/unraid-lookout |
+| Timetable | https://github.com/luuvasara/unraid-timetable |
