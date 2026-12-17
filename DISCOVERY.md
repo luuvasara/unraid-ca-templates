@@ -10,6 +10,13 @@ What we found while listing these plugins in December 2026, with the source of e
 - The whole catalog is https://ca.unraid.net/assets/feed/applicationFeed.json: repositories under `repositories`, apps under `applist`, each app with a `FirstSeen` time.
 - Problems the build found in templates are in https://assets.ca.unraid.net/feed/statistics.json under `fixedTemplates`. The Apps tab shows them under Statistics, Template Errors.
 
+## Build cycle
+
+- Each catalog build is also a commit, "Update production appfeed artifacts", in https://github.com/Squidly271/AppFeed. For the two builds whose time we read from `applicationFeed-lastUpdated.json`, the commit came 3 to 4 minutes later.
+- From 2 November to 17 December there were 231 such commits. 186 came 10 to 25 minutes after 00, 04, 08, 12, 16 or 20 UTC, so there is probably a build every 4 hours. 85 of those 269 times had no commit, and the longest pause was 66 hours, from 6 to 9 November.
+- Of the 14 times at which new plugins first appeared in the catalog since November, 12 were followed by a commit outside the 4-hour times, 11 of them within 12 minutes. Of the 170 times at which only Docker apps appeared, 155 were followed by a 4-hour commit. So an approved plugin probably goes out with a build started for it, while Docker apps wait for the next 4-hour build.
+- https://luuvasara.github.io/unraid-ca-templates/ also lists the latest commits and the next 4-hour time.
+
 ## Plugins
 
 - "Plugin submissions are always manually reviewed during submission." (https://ca.unraid.net/submit/help/repository-xml)
