@@ -6,7 +6,9 @@ Community Applications listings for these plugins. Each plugin lives in its own 
 |---|---|
 | Asustor Hardware | https://github.com/luuvasara/unraid-asustor-hardware |
 | Bulkhead | https://github.com/luuvasara/unraid-bulkhead |
+| Chronostasis | https://github.com/luuvasara/unraid-chronostasis |
 | CVE Lens | https://github.com/luuvasara/unraid-cve-lens |
+| Flux Capacitor | https://github.com/luuvasara/unraid-flux-capacitor |
 | Lookout | https://github.com/luuvasara/unraid-lookout |
 | QNAP Hardware | https://github.com/luuvasara/unraid-qnap-hardware |
 | Synology Expansion | https://github.com/luuvasara/unraid-synology-expansion |
