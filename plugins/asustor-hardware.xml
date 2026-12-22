@@ -11,7 +11,7 @@
   <License>GPL-2.0</License>
   <ReadMe>https://github.com/luuvasara/unraid-asustor-hardware#readme</ReadMe>
   <ExtraSearchTerms>asustor as6706t lockerstor nas lcd led bay fan temperature history hwmon</ExtraSearchTerms>
-  <Overview>Drives the front-panel LCD and LEDs of an Asustor NAS running Unraid, and shows the AS6706T as it looks, with its bays live.
+  <Overview>Runs the front LCD and LEDs of an Asustor NAS on Unraid, and shows its drives and temperatures bay by bay.
 
 - Overview: the AS6706T drawn front and rear, each bay with its drive, temperature and state; no drive is woken. Fan, CPU and drive temperatures, the LCD preview and an action log.
 - Bay labels on the Main page.

@@ -10,9 +10,9 @@
   <License>GPL-2.0</License>
   <ReadMe>https://github.com/luuvasara/unraid-chronostasis#readme</ReadMe>
   <ExtraSearchTerms>docker templates old settings upgrade compare template changes renamed fields backup</ExtraSearchTerms>
-  <Overview>Unraid keeps your own copy of a Docker template when you install an app: your old settings. Community Applications templates keep moving, and nothing tells you.
+  <Overview>Finds Docker apps whose settings no longer match their current template, and helps you update them while keeping your own values.
 
-Chronostasis compares old settings with the template in Community Applications and asks about each difference.
+Unraid saves a copy of the template when you install an app. The template in Community Applications can change later, and nothing tells you. Chronostasis compares the two and asks about each difference.
 
 - New fields, renamed fields, new images and new addresses, app by app.
 - Upgrade: opens the upgraded settings in Unraid's form, with your values kept. Nothing happens to a container until you press Apply there.

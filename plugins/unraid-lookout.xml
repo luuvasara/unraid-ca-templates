@@ -11,7 +11,9 @@
   <License>GPL-2.0</License>
   <ReadMe>https://github.com/luuvasara/unraid-lookout#readme</ReadMe>
   <ExtraSearchTerms>syslog log errors rules diagnostics btrfs mover docker notifications</ExtraSearchTerms>
-  <Overview>A database of more than 100 known Unraid log errors, each with what it means and what to do about it, and a small daemon that checks your logs against it.
+  <Overview>Explains errors in your Unraid logs: what they mean and what to do about them.
+
+It has a database of more than 100 known errors, and a small daemon that checks your logs against it.
 
 It especially goes after the obscure ones: errors whose message doesn't point at the real problem, and alarming lines that mean nothing.
 

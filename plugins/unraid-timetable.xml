@@ -11,7 +11,9 @@
   <License>GPL-2.0</License>
   <ReadMe>https://github.com/luuvasara/unraid-timetable#readme</ReadMe>
   <ExtraSearchTerms>schedule scheduler cron calendar timeline overlap mover parity trim user scripts backup</ExtraSearchTerms>
-  <Overview>Everything scheduled on your server in one place: the parity check, the mover, TRIM, User Scripts, Appdata Backup, auto updates and every other line in the crontab, on a timeline of the next 7 days and in a list with the file each job comes from.
+  <Overview>Shows everything scheduled on your server in one place, and warns when jobs get in each other's way.
+
+The parity check, the mover, TRIM, User Scripts, Appdata Backup, auto updates and every other line in the crontab are on a timeline of the next 7 days, and in a list with the file each job comes from.
 
 It warns when jobs overlap where it matters, for example the mover running during a parity check, or a backup stopping containers while the mover works, and says why each one matters.
 

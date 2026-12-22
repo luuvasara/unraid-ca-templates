@@ -11,7 +11,7 @@
   <License>GPL-2.0</License>
   <ReadMe>https://github.com/luuvasara/unraid-bulkhead#readme</ReadMe>
   <ExtraSearchTerms>memory oom out-of-memory cgroup docker cap reserve ssh freeze earlyoom</ExtraSearchTerms>
-  <Overview>Keeps the server reachable when memory runs out. Named after a ship's bulkheads, which keep one leak from sinking the whole ship.
+  <Overview>Keeps your server reachable when memory runs out. Named after a ship's bulkheads, which keep one leak from sinking the whole ship.
 
 - Docker cap: one memory cap on all containers together.
 - Container and plugin caps, with suggestions from the observed peaks.
